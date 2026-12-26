@@ -54,11 +54,11 @@ def preview(a):
     if path and not os.path.isfile(path):
         say(result="error", message="There is no file at " + path)
     try:
-        if a.design and Image.open(path).size == (render.W, render.H):
+        if a.design and Image.open(path, formats=render.PICTURES).size == (render.W, render.H):
             if a.caption:
                 say(result="error", message="A 544 x 816 design is used exactly as it is, so --caption can't be added.",
                     next="Draw the words into the design, or leave out --caption.")
-            src = Image.open(path).convert("RGBA")
+            src = Image.open(path, formats=render.PICTURES).convert("RGBA")
             flat = Image.new("RGB", src.size, "white")
             flat.paste(src, mask=src.getchannel("A"))
             image = flat.convert("L").point(lambda v: 255 if v > 140 else 0).convert("1")

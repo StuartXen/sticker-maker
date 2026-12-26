@@ -4,7 +4,8 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps, ImageFilter
 
 W, H, MM = 544, 816, 11.81
 SIDE, BOTTOM, CORNER = round(3 * MM), round(6 * MM), round(2.5 * MM)
-Image.MAX_IMAGE_PIXELS = 60_000_000
+Image.MAX_IMAGE_PIXELS = 30_000_000  # Pillow refuses anything over twice this
+PICTURES = ["JPEG", "PNG", "WEBP"]  # open nothing else: rarer formats are where most Pillow security bugs are
 SUP, SYS = "/System/Library/Fonts/Supplemental/", "/System/Library/Fonts/"
 FONTS = {  # style: (heading, body)
     "bold": ((SUP + "Arial Black.ttf", 0), (SUP + "Arial Bold.ttf", 0)),
@@ -153,7 +154,7 @@ def checklist_sticker(o):
 def photo_sticker(o):
     data = str(o.get("image") or "")
     try:
-        source = Image.open(io.BytesIO(base64.b64decode(data.split(",", 1)[-1], validate=False)))
+        source = Image.open(io.BytesIO(base64.b64decode(data.split(",", 1)[-1], validate=False)), formats=PICTURES)
         source = ImageOps.exif_transpose(source).convert("RGBA")
     except Exception:
         raise StickerError("Choose a photo first (JPEG or PNG).")
