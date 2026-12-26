@@ -3,6 +3,11 @@
 Ask your AI for a sticker, see it, say yes, and it prints on a **Kodak Memo Shot Era (MS100)**. Your Mac does the
 printing over Bluetooth. No Kodak app, no ink, no account.
 
+## Why I made this
+
+The Kodak app is pretty basic, and I wanted to print custom stickers directly from another app I'm building. So I made
+this to talk to the printer directly, and I'm sharing this version so anyone can use it.
+
 ## Start here: ask your AI
 
 You need a Mac near the printer, and an AI that can run commands on it, such as Claude Code or Codex. Paste this:
