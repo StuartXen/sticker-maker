@@ -8,6 +8,8 @@ printing over Bluetooth. No Kodak app, no ink, no account.
 The Kodak app is pretty basic, and I wanted to print custom stickers directly from another app I'm building. So I made
 this to talk to the printer directly, and I'm sharing this version so anyone can use it.
 
+I made this for my own printer and I'm sharing it as it is. Ideas and fixes are welcome, but I may be slow to reply.
+
 ## Start here: ask your AI
 
 You need a Mac near the printer, and an AI that can run commands on it, such as Claude Code or Codex. Paste this:
