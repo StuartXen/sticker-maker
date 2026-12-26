@@ -38,7 +38,8 @@ which you then print with an AI on your Mac or with the website below.
 | | |
 |---|---|
 | One MS100, firmware V1.39, 46 x 69 mm stickers | Full-size stickers printed while we worked out the method |
-| This finished version | Finds the printer and reads its status. Printing tested with a pretend printer only, so far |
+| The AI skill | Finds the printer, checks it, previews and prints a real sticker |
+| The optional website | Tested with a pretend printer only |
 | Claude | Followed the instructions correctly |
 | Other companies' AIs, other Macs, first-time pairing guide | Not tested yet |
 
