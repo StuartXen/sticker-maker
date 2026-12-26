@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs scripts/sticker.py, setting up what it needs the first time (in ~/.sticker-printer, about a minute).
+here=$(cd "$(dirname "$0")" && pwd -P); home=${STICKER_HOME:-$HOME/.sticker-printer}; py="$home/venv/bin/python"
+fail() { printf '{"result": "error", "message": "%s"}\n' "$1"; exit 1; }
+[ "$(uname)" = Darwin ] || fail "This tool needs a Mac."
+if ! "$py" -c "import PIL, IOBluetooth" >/dev/null 2>&1; then
+  python3 -c "" >/dev/null 2>&1 || fail "Python 3 is missing. Ask them to run: xcode-select --install"
+  echo "Setting up, first time only..." >&2
+  mkdir -p "$home" && python3 -m venv "$home/venv" >&2 && "$home/venv/bin/pip" -q install -r "$here/scripts/requirements.txt" >&2 || fail "Set-up failed. Check the internet connection and the messages above."
+fi
+exec "$py" "$here/scripts/sticker.py" "$@"

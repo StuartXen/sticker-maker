@@ -1,0 +1,4 @@
+pillow>=10,<13
+segno>=1.6,<2
+pyobjc-core>=11,<12
+pyobjc-framework-IOBluetooth>=11,<12

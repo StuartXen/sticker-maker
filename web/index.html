@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Sticker Maker for the Memo Shot Era MS100</title>
+<style>
+/* Taken from the printer itself: white cap, charcoal film-roll body, darkroom amber for the one main action */
+:root{--desk:#e4e6e6;--panel:#fbfcfc;--ink:#1b1f21;--soft:#50585c;--line:#bcc4c6;--go:#ffa22b;--go-ink:#1b1204;--film:#23282b;--film-ink:#f3f5f5;--film-soft:#aab3b7;--cap:#f7f8f8;--cap-lo:#cfd4d5;--liner:#b7bfc2;--ok:#17653f;--bad:#a62a12;color-scheme:light dark;
+--round:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif;--label:"Avenir Next","Century Gothic",system-ui,sans-serif;--body:system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root{--desk:#131617;--panel:#1e2325;--ink:#eff2f2;--soft:#a6b0b4;--line:#434c50;--film:#2d3437;--cap:#e9ecec;--cap-lo:#b4bbbd;--liner:#7f898d;--ok:#79d3a5;--bad:#ff9a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 var(--body);padding:env(safe-area-inset-top) 16px calc(32px + env(safe-area-inset-bottom))}
+header,main,.more,footer,.banner{max-width:940px;margin-inline:auto}
+header{padding:22px 0 18px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+h1{font:800 27px/1.1 var(--round);margin:0;letter-spacing:-.01em}
+.for{margin:4px 0 0;color:var(--soft);font-size:15px;line-height:1.35}
+h2{font:700 20px/1.2 var(--round);margin:0}
+h3{font:700 16px/1.3 var(--body);margin:6px 0 -8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.quiet{border:1.5px solid var(--line);background:none;border-radius:99px;padding:9px 16px;min-height:44px;font-weight:600;flex:none}
+main{display:grid;gap:24px}
+.side{display:grid;align-content:start;justify-items:center;min-width:0}
+
+/* the printer lying on its side, with the sticker coming up out of its slot */
+.chute{width:min(250px,64vw);overflow:hidden}
+.roll{padding:28px 20px 26px;background:var(--liner);--t:conic-gradient(from 135deg at 50% 0,#000 90deg,#0000 0) 0 0/8px 5px repeat-x,linear-gradient(#000 0 0) 0 5px/100% 100% no-repeat;-webkit-mask:var(--t);mask:var(--t)}
+.roll.out{animation:rise 11s linear}
+@keyframes rise{from{transform:translateY(100%)}to{transform:none}}
+.sticker{display:block;width:100%;aspect-ratio:544/816;border-radius:5.4%/3.6%;background:#fff;object-fit:contain;transition:opacity .15s}
+.sticker.busy{opacity:.55}
+.device{width:100%;max-width:340px;height:104px;display:flex;border-radius:20px 14px 14px 20px;overflow:hidden;position:relative;box-shadow:0 10px 22px -12px #0008}
+.device:before{content:"";position:absolute;inset:0;background:linear-gradient(#fff6,#fff0 22%,#0000 60%,#0004);pointer-events:none;z-index:1}
+.device:after{content:"";position:absolute;top:0;left:50%;translate:-50% 0;width:min(266px,69vw);height:6px;border-radius:0 0 5px 5px;background:#0b0d0e;z-index:2}
+.cap{width:31%;background:linear-gradient(90deg,var(--cap-lo),var(--cap) 22%);display:grid;place-items:center}
+.cap svg{width:38px;stroke:var(--cap-lo);fill:none;stroke-width:2}
+.band{flex:1;background:#23282b;color:#f3f5f5;display:flex;flex-direction:column;justify-content:center;padding:4px 0 0 20px;font:600 19px/1.2 var(--label);letter-spacing:.05em}
+.end{width:12px;background:var(--cap)}
+.print{width:100%;max-width:340px;margin-top:18px;border:0;border-radius:16px;background:var(--go);color:var(--go-ink);font:800 19px/1 var(--round);padding:19px;min-height:58px}
+.print:disabled{background:var(--line);color:var(--soft);cursor:default}
+.say{min-height:3em;text-align:center;margin:12px 0 0;max-width:36ch;color:var(--soft)}
+.say.good{color:var(--ok);font-weight:600}.say.bad{color:var(--bad);font-weight:600}
+
+.panel{background:var(--panel);border-radius:20px;padding:20px;display:grid;gap:16px;align-content:start;min-width:0}
+form.panel{padding:0;background:none;border-radius:0}
+/* the three choices are frames on a strip of film */
+.tabs{--hole:radial-gradient(5px 4px,var(--panel) 92%,#0000) 0 0/20px 10px repeat-x;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--film);padding:16px 8px;border-radius:10px;position:relative}
+.tabs:before,.tabs:after{content:"";position:absolute;left:8px;right:8px;height:10px;background:var(--hole)}
+.tabs:before{top:3px}.tabs:after{bottom:3px}
+.tabs button{border:0;background:#0003;border-radius:5px;min-height:48px;font-weight:650;color:var(--film-ink);padding:4px}
+.tabs button[aria-selected=true]{background:var(--go);color:var(--go-ink)}
+label,.lab{display:grid;gap:6px;font-weight:600;font-size:15px}
+input[type=text],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--panel);font-size:16px;font-weight:400;min-height:46px}
+textarea{resize:vertical;min-height:76px}
+.checks{display:flex;flex-wrap:wrap;gap:8px 22px}
+.checks label,.item{display:flex;align-items:center;gap:10px;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--go);flex:none}
+input[type=range]{width:100%;accent-color:var(--go);min-height:32px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{color:var(--soft);font-size:15px;margin:0;font-weight:400}
+.items{display:grid;gap:8px}
+.file{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;justify-items:center}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within{outline:3px solid var(--go);outline-offset:2px}
+
+.more{display:grid;gap:24px;margin-top:28px}
+.prompt{background:var(--desk);border-radius:12px;padding:13px 14px;font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;margin:0;white-space:pre-wrap}
+.qr{background:#fff;border-radius:12px;width:160px;height:160px;padding:4px}
+.row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.row>div{flex:1 1 170px;min-width:0}
+.about{padding:0;overflow:hidden;gap:0}
+.about img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;background:var(--film)}
+.about .unit img{width:calc(100% + 40px);max-width:none;margin:-20px -20px 8px}
+.about>div{padding:20px;display:grid;gap:12px;align-content:start}
+.facts{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+a{color:inherit;text-underline-offset:3px}
+footer{color:var(--soft);font-size:14px;margin-top:28px}
+.banner{background:var(--ink);color:var(--desk);border-radius:12px;padding:10px 14px;margin-block:0 18px;font-weight:600}
+[hidden]{display:none!important}
+@media (min-width:780px){main{grid-template-columns:340px minmax(0,1fr);gap:32px;align-items:start}.more{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}.about{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div><h1>Sticker Maker</h1><p class="for">Made for the Kodak Memo Shot Era (MS100)</p></div><button class="quiet" id="check" type="button">Check printer</button></header>
+<p class="banner" id="fake" hidden>Practice mode: nothing will really print.</p>
+<main>
+  <section class="side" aria-label="Your sticker">
+    <div class="chute"><div class="roll" id="roll"><img class="sticker" id="pic" alt="Preview of your sticker"></div></div>
+    <div class="device" aria-hidden="true"><div class="cap"><svg viewBox="0 0 40 34"><path d="M5 8h7l3-4h10l3 4h7a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"/><circle cx="20" cy="18" r="7"/></svg></div><div class="band"><span>MEMO SHOT ERA</span><span>MS100</span></div><div class="end"></div></div>
+    <button class="print" id="print" type="button" disabled>Print sticker</button>
+    <p class="say" id="say" role="status">Type something to see your sticker.</p>
+  </section>
+
+  <section class="panel" aria-label="Design">
+    <div class="tabs" role="tablist" aria-label="Kind of sticker">
+      <button role="tab" type="button" data-t="text" aria-selected="true">Words</button>
+      <button role="tab" type="button" data-t="photo" aria-selected="false">Photo</button>
+      <button role="tab" type="button" data-t="checklist" aria-selected="false">Checklist</button>
+    </div>
+
+    <form id="text" class="panel">
+      <label>Big words<input type="text" name="title" maxlength="120" value="Best human"></label>
+      <label>Small words<textarea name="message" maxlength="240">awarded by a sticker</textarea></label>
+      <div class="two">
+        <label>Emoji<input type="text" name="emoji" value="🏆" maxlength="8"></label>
+        <label>Lettering<select name="style"><option value="bold">Bold</option><option value="serif">Classic</option><option value="typewriter">Typewriter</option><option value="hand">Handwritten</option></select></label>
+      </div>
+      <div class="checks"><label><input type="checkbox" name="frame" checked>Border</label><label><input type="checkbox" name="dark">White on black</label></div>
+    </form>
+
+    <form id="photo" class="panel" hidden>
+      <label class="file"><input type="file" id="file" accept="image/*"><span id="fileName">Choose or take a photo</span><span class="hint">Upright close-ups in good light work best</span></label>
+      <label>Caption<input type="text" name="caption" maxlength="80"></label>
+      <label>Lighter or darker<input type="range" name="brightness" min="-50" max="50" step="5" value="0"></label>
+      <div class="checks"><label><input type="checkbox" name="art">It's a drawing or logo</label></div>
+    </form>
+
+    <form id="checklist" class="panel" hidden>
+      <label>Title<input type="text" name="title" maxlength="60" value="Today I"></label>
+      <div class="lab" role="group" aria-label="List items">List<div class="items" id="items"></div></div>
+      <label>Last line<input type="text" name="footer" maxlength="60" value="Good enough."></label>
+    </form>
+  </section>
+</main>
+<div class="more">
+  <section class="panel">
+    <h2>Make stickers with your AI</h2>
+    <h3>ChatGPT, Claude or Gemini online</h3>
+    <p class="hint">They can't reach your Mac, so they design the sticker and you print it. Save the image they make, then add it here under Photo.</p>
+    <p class="prompt" id="online">Help me design a sticker. Ask who it's for and what it should say, then suggest three short ideas. When I choose one, make it as an image I can download: a PNG, upright, 2:3 shape (for example 1024 x 1536 pixels), solid black on a plain white background, with no greys, colours or shading. Use large, thick lettering and simple shapes, and fill the frame. Show only the design itself, not a picture of a sticker. I'll print it myself.</p>
+    <div class="acts"><button class="quiet copy" data-from="online" type="button">Copy prompt</button><button class="quiet" id="addArt" type="button">Add the image</button></div>
+    <h3>An AI on this Mac, such as Claude Code</h3>
+    <p class="hint">It can do the whole job: preview the sticker, ask you, then print.</p>
+    <p class="prompt" id="prompt"></p>
+    <div><button class="quiet copy" data-from="prompt" type="button">Copy prompt</button></div>
+    <p class="hint">The Claude app on this Mac can print too, once you add the connector. The README explains how.</p>
+  </section>
+  <section class="panel">
+    <h2>Open on your phone</h2>
+    <div class="row"><img class="qr" id="qr" alt="QR code that opens Sticker Maker on your phone">
+    <div><p class="hint">Scan with the camera while on the same Wi-Fi. Anyone with this code can print, so share it with care.</p></div></div>
+  </section>
+  <section class="panel about wide">
+    <div class="unit"><img src="/printer.jpg" alt="A white and black Memo Shot Era MS100 with a finished sticker coming out of its slot" onerror="this.hidden=true">
+      <h2>The printer</h2>
+      <p class="hint">Sticker Maker is built and tested on the Kodak Memo Shot Era, model MS100.</p>
+      <ul class="facts"><li>Stickers of 46 × 69 mm, black and white</li><li>Prints with heat, so there is no ink to replace</li><li>Your Mac connects to it by Bluetooth</li></ul></div>
+    <div>
+      <h2>Have a different printer?</h2>
+      <p class="hint">Other models don't work yet. Your AI can help you add one: paste this and fill in your model.</p>
+      <p class="prompt" id="other">I want to add my [PRINTER MODEL] to Sticker Maker. Find the Sticker Maker folder on this Mac and read README.md and printer.py. Tell me what is known about how my printer talks before changing anything. Start by asking it only for its status, and never print or move paper without asking me first.</p>
+      <div><button class="quiet copy" data-from="other" type="button">Copy prompt</button></div>
+      <p class="hint">For the Kodak Label Era M50, use <a href="https://github.com/richard-britton/m50-label-bench" target="_blank" rel="noopener noreferrer">M50 Label Bench</a>, whose notes made this app possible.</p>
+    </div>
+  </section>
+</div>
+<footer>Unofficial. Not made or endorsed by Kodak or Prinics.</footer>
+<script>
+const $ = s => document.querySelector(s), url = new URL(location.href);
+let key = url.searchParams.get('k');
+try { if (key) localStorage.setItem('stickerKey', key); else key = localStorage.getItem('stickerKey'); } catch {}
+key = key || '';
+if (url.searchParams.has('k')) history.replaceState(null, '', '/');
+
+let kind = 'text', photo = null, preview = null, turn = 0, timer, printing = false;
+const say = (t, c = '') => { const s = $('#say'); s.textContent = t; s.className = 'say ' + c; };
+async function api(path, body) {
+  let r;
+  try {
+    r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Sticker-Key': key, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  } catch { throw new Error("I can't reach the Mac. Check it's awake and on the same Wi-Fi."); }
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || 'Something went wrong.');
+  return j;
+}
+
+[['Got out of bed', 1], ['Drank some water', 1], ['Replied to everyone', 0], ['', 0]].forEach(([t, d], n) => {
+  const row = document.createElement('div'); row.className = 'item';
+  row.innerHTML = `<input type="checkbox" aria-label="Item ${n + 1} is ticked"><input type="text" maxlength="60" aria-label="Item ${n + 1}">`;
+  row.children[0].checked = !!d; row.children[1].value = t; $('#items').append(row);
+});
+
+function options() {
+  const o = { template: kind };
+  for (const e of $('#' + kind).elements) if (e.name) o[e.name] = e.type === 'checkbox' ? e.checked : e.value;
+  if (kind === 'photo') o.image = photo;
+  if (kind === 'checklist') o.items = [...$('#items').children].map(r => ({ text: r.children[1].value, done: r.children[0].checked })).filter(i => i.text.trim());
+  return o;
+}
+async function draw() {
+  const mine = ++turn;
+  preview = null; $('#print').disabled = true;
+  if (kind === 'photo' && !photo) { $('#pic').removeAttribute('src'); if (!printing) say('Choose a photo to see your sticker.'); return; }
+  $('#pic').classList.add('busy');
+  try {
+    const p = await api('/api/preview', options());
+    if (mine !== turn) return;
+    $('#pic').src = p.png + '?k=' + encodeURIComponent(key);
+    preview = p.id; $('#print').textContent = 'Print sticker'; $('#print').disabled = printing;
+    if (!printing) say('This is exactly what will print.');
+  } catch (e) { if (mine === turn) say(e.message, 'bad'); }
+  finally { if (mine === turn) $('#pic').classList.remove('busy'); }
+}
+const soon = () => { ++turn; preview = null; $('#print').disabled = true; clearTimeout(timer); timer = setTimeout(draw, 300); };
+
+document.querySelectorAll('form').forEach(f => { f.addEventListener('input', e => { if (e.target.type !== 'file') soon(); }); f.addEventListener('submit', e => e.preventDefault()); });
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function pick(b) {
+  kind = b.dataset.t;
+  tabs.forEach(t => { t.setAttribute('aria-selected', t === b); t.tabIndex = t === b ? 0 : -1; $('#' + t.dataset.t).hidden = t !== b; });
+  clearTimeout(timer); draw();
+}
+tabs.forEach((b, n) => {
+  b.onclick = () => pick(b);
+  b.onkeydown = e => { const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (step) { const t = tabs[(n + step + 3) % 3]; t.focus(); pick(t); } };
+});
+
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const img = new Image(), src = URL.createObjectURL(f);
+    img.src = src; await img.decode();
+    const s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    photo = c.toDataURL('image/jpeg', .9); URL.revokeObjectURL(src);
+    $('#fileName').textContent = 'Change photo'; draw();
+  } catch { say("I couldn't open that photo. Try a JPEG or PNG.", 'bad'); }
+};
+
+$('#print').onclick = async () => {
+  if (!preview || printing) return;
+  const id = preview, again = $('#print').dataset.sent === id;
+  printing = true; $('#print').disabled = true; say('Sending to the printer…');
+  try {
+    let j = await api('/api/print', { id, again });
+    $('#print').dataset.sent = id;
+    while (j.state === 'waiting' || j.state === 'printing') {
+      if (j.state === 'printing') $('#roll').classList.add('out');
+      say(j.state === 'waiting' ? 'In the queue…' : 'Printing. Wait until the paper stops, then tear.');
+      await new Promise(r => setTimeout(r, 1500));
+      j = await api('/api/jobs/' + j.id);
+    }
+    say(j.state === 'done' ? (j.message.startsWith('Pretend') ? j.message : 'Done. Tear it off sideways.') : j.message, j.state === 'done' ? 'good' : 'bad');
+  } catch (e) { say(e.message, 'bad'); }
+  $('#roll').classList.remove('out');
+  printing = false; $('#print').disabled = !preview;
+  if (preview === id && $('#print').dataset.sent === id) $('#print').textContent = 'Print another copy';
+};
+
+$('#addArt').onclick = () => {
+  pick(tabs.find(t => t.dataset.t === 'photo')); $('#photo [name=art]').checked = true;
+  $('main').scrollIntoView(); $('#file').click();
+};
+
+$('#check').onclick = async e => {
+  const b = e.currentTarget; b.disabled = true; b.textContent = 'Checking…';
+  try {
+    const p = await api('/api/printer');
+    if (p.result === 'ok') say(p.state === 'ready' ? 'The printer is on and ready.' : p.state === 'nopaper' ? 'The printer has no paper. Check the roll and the lid.' : 'The printer says: ' + p.state, p.state === 'ready' ? 'good' : 'bad');
+    else say(p.message, p.result === 'printing' ? '' : 'bad');
+  } catch (x) { say(x.message, 'bad'); }
+  b.disabled = false; b.textContent = 'Check printer';
+};
+
+document.querySelectorAll('.copy').forEach(btn => btn.onclick = async e => {
+  const b = e.currentTarget, t = $('#' + b.dataset.from).textContent; let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch {
+    const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); }
+  b.textContent = ok ? 'Copied' : 'Select the text to copy it'; setTimeout(() => b.textContent = 'Copy prompt', 1800);
+});
+
+(async () => {
+  try {
+    const i = await api('/api/info');
+    $('#fake').hidden = !i.fake;
+    $('#prompt').textContent = `Read ${i.ai} and help me make a sticker. Show me a preview and ask before you print.`;
+    $('#qr').src = '/api/phone.svg?k=' + encodeURIComponent(key);
+    draw();
+  } catch (e) { say(e.message, 'bad'); }
+})();
+</script>
+</body>
+</html>

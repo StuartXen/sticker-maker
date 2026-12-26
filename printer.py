@@ -1,0 +1,1 @@
+sticker-printer/scripts/printer.py
